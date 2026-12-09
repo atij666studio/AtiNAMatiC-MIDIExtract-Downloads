@@ -111,6 +111,21 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - uses: actions/checkout@v4
+        with:
+          repository: atij666studio/AtiNAMatiC-MIDIExtract
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: src
+      - name: User manual (PDF)
+        run: |
+          tag="${{ inputs.tag || inputs.ref }}"; VER="${tag#v}"
+          pip install markdown
+          python3 src/tools/make_manual.py "src/docs/MIDI-Extract-Manual.md" --title "AtiNAMatiC MIDI Extract User Manual" --pdf "$PWD/manual.pdf" --accent "#c4561a" --ink "#3b2f25"
+          PDF=manual.pdf
+          mkdir -p dist
+          cp "$PDF" "dist/AtiNAMatiC-MIDIExtract-${VER}-User-Manual.pdf"
       - name: Attach to the release
         run: |
           ls -la dist
